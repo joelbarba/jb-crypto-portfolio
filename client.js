@@ -398,12 +398,13 @@ async function loadColdWallet() {
   const cWlt1 = document.getElementById('cold-wallet-balance1');
   const cWltWarn = document.getElementById('cold-wallet-warning');
 
-  const address1 = `bc1qykluy9ph2j74h65685ly3vq5gxje8evd5hyf66`;  // Black 7
-  const address2 = `bc1qmu0xcr0kf9e7dzld4kgvdvhx4f6nep6vhn2zmm`;  // White 1
-  const address3 = `bc1qdlqvy9xmedwqat8sch3mq5y6hcvnvltfntvarc`;  // White 2
+  const address1 = `bc1qykluy9ph2j74h65685ly3vq5gxje8evd5hyf66`;  // Black 7   0.38993655;
+  const address2 = `bc1qmu0xcr0kf9e7dzld4kgvdvhx4f6nep6vhn2zmm`;  // White 1   1.18130752;
+  const address3 = `bc1qdlqvy9xmedwqat8sch3mq5y6hcvnvltfntvarc`;  // White 2   0.07000396;
   const address4 = `0x70f47dD6D1b58033Ad18f436A8fC1531904749D7`;  // eth
-  const address5 = `bc1qg88g34vvqm5rc0rnmc8jhnjhvyjq4pkh8ga9kz`;  // Black 8
-  const address6 = `bc1qwyd2ytncd2ndz43lw7dm27xquj73hhsjappr7n`;  // Black
+  const address5 = `bc1qg88g34vvqm5rc0rnmc8jhnjhvyjq4pkh8ga9kz`;  // Black 8   0.51080025
+  const address6 = `bc1qwyd2ytncd2ndz43lw7dm27xquj73hhsjappr7n`;  // Black     0.65924633
+  const address7 = `bc1qsgvmzzlma0njvmuxtf0pdfh86g5lesupyy4gkj`;  // White     0.18963738
 
   const balance1 =  38993655;
   const balance2 = 118130752;
@@ -411,6 +412,16 @@ async function loadColdWallet() {
   const balance4 = 10.00708131; // eth
   const balance5 =  51080025;
   const balance6 =  65924633;
+  const balance7 =  18963738;
+
+  // 0.38993655;  0.38993655
+  // 1.18130752;  1.18130752
+  // 0.07000396;  0.07000396
+  // 0.51080025;  0.51080025
+  // 0.65924633;  0.65924633
+  // 0.18963738;
+  // -------------3,00093199
+  // -------------3.0013377999
 
   // curl https://blockchain.info/q/addressbalance/bc1qykluy9ph2j74h65685ly3vq5gxje8evd5hyf66
   // curl https://blockchain.info/q/addressbalance/bc1qmu0xcr0kf9e7dzld4kgvdvhx4f6nep6vhn2zmm
@@ -423,6 +434,7 @@ async function loadColdWallet() {
   const cwb4 = document.getElementById('cold-wallet-balance4');
   const cwb5 = document.getElementById('cold-wallet-balance5');
   const cwb6 = document.getElementById('cold-wallet-balance6');
+  const cwb7 = document.getElementById('cold-wallet-balance7');
 
   function checkBalance(balance, correctBalance, htmlObj, address) {
     console.log(`address ${address} = ${balance} BTC`);
@@ -453,6 +465,10 @@ async function loadColdWallet() {
 
   await fetch(`https://blockchain.info/q/addressbalance/${address6}`).then(q => q.json()).then(currentBalance => {
     checkBalance(currentBalance, balance6, cwb6, address6);
+  }).catch(err => console.log('Could not load Blockchain API'));
+
+  await fetch(`https://blockchain.info/q/addressbalance/${address7}`).then(q => q.json()).then(currentBalance => {
+    checkBalance(currentBalance, balance7, cwb7, address7);
   }).catch(err => console.log('Could not load Blockchain API'));
   
   fetch(`https://api.ethplorer.io/getAddressInfo/${address4}?apiKey=freekey`).then(q => q.json()).then(ethRes => {
