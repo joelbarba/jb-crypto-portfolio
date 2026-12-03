@@ -447,29 +447,48 @@ async function loadColdWallet() {
     }
   }
 
-  await fetch(`https://blockchain.info/q/addressbalance/${address1}`).then(q => q.json()).then(currentBalance => {
-    checkBalance(currentBalance, balance1, cwb1, address1);
-  }).catch(err => console.log('Could not load Blockchain API'));
+  function checkBTCAddr(balance, htmlObj, address, retries = 3) {
+    return fetch(`https://blockchain.info/q/addressbalance/${address}`).then(q => q.json()).then(currentBalance => {
+      checkBalance(currentBalance, balance, htmlObj, address);
+    }).catch(err => {
+      if (retries > 0) {
+        setTimeout(() => checkBTCAddr(balance, htmlObj, address, retries - 1), 5000);
+      } else {
+        console.log('Could not load Blockchain API');
+      }
+    });
+  }
+
+  await checkBTCAddr(balance1, cwb1, address1);
+  await checkBTCAddr(balance2, cwb2, address2);
+  await checkBTCAddr(balance3, cwb3, address3);
+  await checkBTCAddr(balance5, cwb5, address5);
+  await checkBTCAddr(balance6, cwb6, address6);
+  await checkBTCAddr(balance7, cwb7, address7);
+
+  // await fetch(`https://blockchain.info/q/addressbalance/${address1}`).then(q => q.json()).then(currentBalance => {
+  //   checkBalance(currentBalance, balance1, cwb1, address1);
+  // }).catch(err => console.log('Could not load Blockchain API'));
   
-  await fetch(`https://blockchain.info/q/addressbalance/${address2}`).then(q => q.json()).then(currentBalance => {
-    checkBalance(currentBalance, balance2, cwb2, address2);
-  }).catch(err => console.log('Could not load Blockchain API'));
+  // await fetch(`https://blockchain.info/q/addressbalance/${address2}`).then(q => q.json()).then(currentBalance => {
+  //   checkBalance(currentBalance, balance2, cwb2, address2);
+  // }).catch(err => console.log('Could not load Blockchain API'));
   
-  await fetch(`https://blockchain.info/q/addressbalance/${address3}`).then(q => q.json()).then(currentBalance => {
-    checkBalance(currentBalance, balance3, cwb3, address3);
-  }).catch(err => console.log('Could not load Blockchain API'));
+  // await fetch(`https://blockchain.info/q/addressbalance/${address3}`).then(q => q.json()).then(currentBalance => {
+  //   checkBalance(currentBalance, balance3, cwb3, address3);
+  // }).catch(err => console.log('Could not load Blockchain API'));
 
-  await fetch(`https://blockchain.info/q/addressbalance/${address5}`).then(q => q.json()).then(currentBalance => {
-    checkBalance(currentBalance, balance5, cwb5, address5);
-  }).catch(err => console.log('Could not load Blockchain API'));
+  // await fetch(`https://blockchain.info/q/addressbalance/${address5}`).then(q => q.json()).then(currentBalance => {
+  //   checkBalance(currentBalance, balance5, cwb5, address5);
+  // }).catch(err => console.log('Could not load Blockchain API'));
 
-  await fetch(`https://blockchain.info/q/addressbalance/${address6}`).then(q => q.json()).then(currentBalance => {
-    checkBalance(currentBalance, balance6, cwb6, address6);
-  }).catch(err => console.log('Could not load Blockchain API'));
+  // await fetch(`https://blockchain.info/q/addressbalance/${address6}`).then(q => q.json()).then(currentBalance => {
+  //   checkBalance(currentBalance, balance6, cwb6, address6);
+  // }).catch(err => console.log('Could not load Blockchain API'));
 
-  await fetch(`https://blockchain.info/q/addressbalance/${address7}`).then(q => q.json()).then(currentBalance => {
-    checkBalance(currentBalance, balance7, cwb7, address7);
-  }).catch(err => console.log('Could not load Blockchain API'));
+  // await fetch(`https://blockchain.info/q/addressbalance/${address7}`).then(q => q.json()).then(currentBalance => {
+  //   checkBalance(currentBalance, balance7, cwb7, address7);
+  // }).catch(err => console.log('Could not load Blockchain API'));
   
   fetch(`https://api.ethplorer.io/getAddressInfo/${address4}?apiKey=freekey`).then(q => q.json()).then(ethRes => {
     const balance = ethRes.ETH.balance;
