@@ -436,20 +436,38 @@ async function loadColdWallet() {
   const cwb6 = document.getElementById('cold-wallet-balance6');
   const cwb7 = document.getElementById('cold-wallet-balance7');
 
-  function checkBalance(balance, correctBalance, htmlObj, address) {
-    console.log(`address ${address} = ${balance} BTC`);
-    htmlObj.innerHTML = `${balance / 100000000}`;
-    if (isNaN(balance)) { return; }
-    if (balance != correctBalance) {
-      cWltWarn.style.display = 'block'; 
-      htmlObj.style.color = 'red';
-      htmlObj.innerHTML += ` (current) != ${correctBalance / 100000000} (what it should be)`; 
-    }
+  function getBTCAddrBalance(address) {
+    return fetch(`https://blockchain.info/q/addressbalance/${address}`).then(q => q.json());
+  }
+  function getBTCAddrBalance2(address) {
+    return fetch('https://api.blockchain.info/explorer-gateway-kt/btc/address', {
+      method: "POST",
+      body: JSON.stringify({ address }),
+      headers: { 'Content-Type': 'application/json' },
+    }).then(data => {
+      console.log('Address', address, data);
+      return data.confirmed;
+    });
   }
 
-  function checkBTCAddr(balance, htmlObj, address, retries = 3) {
-    return fetch(`https://blockchain.info/q/addressbalance/${address}`).then(q => q.json()).then(currentBalance => {
-      checkBalance(currentBalance, balance, htmlObj, address);
+// curl https://api.blockchain.info/explorer-gateway-kt/btc/address \
+//   --request POST \
+//   --header 'Content-Type: application/json' \
+//   --data '{
+//   "address": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"
+// }'
+
+
+  function checkBTCAddr(balance, htmlObj, address, retries = 1) {
+    return getBTCAddrBalance2(address).then(currentBalance => {
+      console.log(`address ${address} = ${balance} BTC`);
+      htmlObj.innerHTML = `${balance / 100000000}`;
+      if (isNaN(balance)) { return; }
+      if (balance != correctBalance) {
+        cWltWarn.style.display = 'block'; 
+        htmlObj.style.color = 'red';
+        htmlObj.innerHTML += ` (current) != ${correctBalance / 100000000} (what it should be)`; 
+      }
     }).catch(err => {
       if (retries > 0) {
         setTimeout(() => checkBTCAddr(balance, htmlObj, address, retries - 1), 5000);
@@ -471,29 +489,6 @@ async function loadColdWallet() {
   await new Promise(resolve => setTimeout(resolve, 3000));
   await checkBTCAddr(balance1, cwb1, address1);
 
-  // await fetch(`https://blockchain.info/q/addressbalance/${address1}`).then(q => q.json()).then(currentBalance => {
-  //   checkBalance(currentBalance, balance1, cwb1, address1);
-  // }).catch(err => console.log('Could not load Blockchain API'));
-  
-  // await fetch(`https://blockchain.info/q/addressbalance/${address2}`).then(q => q.json()).then(currentBalance => {
-  //   checkBalance(currentBalance, balance2, cwb2, address2);
-  // }).catch(err => console.log('Could not load Blockchain API'));
-  
-  // await fetch(`https://blockchain.info/q/addressbalance/${address3}`).then(q => q.json()).then(currentBalance => {
-  //   checkBalance(currentBalance, balance3, cwb3, address3);
-  // }).catch(err => console.log('Could not load Blockchain API'));
-
-  // await fetch(`https://blockchain.info/q/addressbalance/${address5}`).then(q => q.json()).then(currentBalance => {
-  //   checkBalance(currentBalance, balance5, cwb5, address5);
-  // }).catch(err => console.log('Could not load Blockchain API'));
-
-  // await fetch(`https://blockchain.info/q/addressbalance/${address6}`).then(q => q.json()).then(currentBalance => {
-  //   checkBalance(currentBalance, balance6, cwb6, address6);
-  // }).catch(err => console.log('Could not load Blockchain API'));
-
-  // await fetch(`https://blockchain.info/q/addressbalance/${address7}`).then(q => q.json()).then(currentBalance => {
-  //   checkBalance(currentBalance, balance7, cwb7, address7);
-  // }).catch(err => console.log('Could not load Blockchain API'));
   
   fetch(`https://api.ethplorer.io/getAddressInfo/${address4}?apiKey=freekey`).then(q => q.json()).then(ethRes => {
     const balance = ethRes.ETH.balance;
