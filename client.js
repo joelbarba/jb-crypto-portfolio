@@ -459,12 +459,17 @@ async function loadColdWallet() {
     });
   }
 
-  await checkBTCAddr(balance1, cwb1, address1);
-  await checkBTCAddr(balance2, cwb2, address2);
-  await checkBTCAddr(balance3, cwb3, address3);
-  await checkBTCAddr(balance5, cwb5, address5);
-  await checkBTCAddr(balance6, cwb6, address6);
   await checkBTCAddr(balance7, cwb7, address7);
+  await new Promise(resolve => setTimeout(resolve, 3000));
+  await checkBTCAddr(balance6, cwb6, address6);
+  await new Promise(resolve => setTimeout(resolve, 3000));
+  await checkBTCAddr(balance5, cwb5, address5);
+  await new Promise(resolve => setTimeout(resolve, 3000));
+  await checkBTCAddr(balance3, cwb3, address3);
+  await new Promise(resolve => setTimeout(resolve, 3000));
+  await checkBTCAddr(balance2, cwb2, address2);
+  await new Promise(resolve => setTimeout(resolve, 3000));
+  await checkBTCAddr(balance1, cwb1, address1);
 
   // await fetch(`https://blockchain.info/q/addressbalance/${address1}`).then(q => q.json()).then(currentBalance => {
   //   checkBalance(currentBalance, balance1, cwb1, address1);
