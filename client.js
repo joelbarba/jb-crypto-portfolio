@@ -414,20 +414,6 @@ async function loadColdWallet() {
   const balance6 =  65924633;
   const balance7 =  18963738;
 
-  // 0.38993655;  0.38993655
-  // 1.18130752;  1.18130752
-  // 0.07000396;  0.07000396
-  // 0.51080025;  0.51080025
-  // 0.65924633;  0.65924633
-  // 0.18963738;
-  // -------------3,00093199
-  // -------------3.0013377999
-
-  // curl https://blockchain.info/q/addressbalance/bc1qykluy9ph2j74h65685ly3vq5gxje8evd5hyf66
-  // curl https://blockchain.info/q/addressbalance/bc1qmu0xcr0kf9e7dzld4kgvdvhx4f6nep6vhn2zmm
-  // curl https://blockchain.info/q/addressbalance/bc1qdlqvy9xmedwqat8sch3mq5y6hcvnvltfntvarc
-  // curl https://api.ethplorer.io/getAddressInfo/0x70f47dD6D1b58033Ad18f436A8fC1531904749D7?apiKey=freekey
-
   const cwb1 = document.getElementById('cold-wallet-balance1');
   const cwb2 = document.getElementById('cold-wallet-balance2');
   const cwb3 = document.getElementById('cold-wallet-balance3');
@@ -440,26 +426,16 @@ async function loadColdWallet() {
     return fetch(`https://blockchain.info/q/addressbalance/${address}`).then(q => q.json());
   }
   function getBTCAddrBalance2(address) {
-    return fetch('https://api.blockchain.info/explorer-gateway-kt/btc/address', {
-      method: "POST",
-      body: JSON.stringify({ address }),
-      headers: { 'Content-Type': 'application/json' },
-    }).then(data => {
-      console.log('Address', address, data);
-      return data.confirmed;
+    return fetch('https://mempool.space/api/address/' + address).then(q => q.json()).then(data => {
+      // console.log('Address', address, data);
+      return data.chain_stats.funded_txo_sum - data.chain_stats.spent_txo_sum;
     });
   }
 
-// curl https://api.blockchain.info/explorer-gateway-kt/btc/address \
-//   --request POST \
-//   --header 'Content-Type: application/json' \
-//   --data '{
-//   "address": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"
-// }'
-
-
-  function checkBTCAddr(balance, htmlObj, address, retries = 1) {
-    return getBTCAddrBalance2(address).then(currentBalance => {
+  async function checkBTCAddr(balance, htmlObj, address, retries = 3) {
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      const correctBalance = await getBTCAddrBalance2(address);
       console.log(`address ${address} = ${balance} BTC`);
       htmlObj.innerHTML = `${balance / 100000000}`;
       if (isNaN(balance)) { return; }
@@ -468,26 +444,21 @@ async function loadColdWallet() {
         htmlObj.style.color = 'red';
         htmlObj.innerHTML += ` (current) != ${correctBalance / 100000000} (what it should be)`; 
       }
-    }).catch(err => {
+    } catch(err) {
       if (retries > 0) {
         setTimeout(() => checkBTCAddr(balance, htmlObj, address, retries - 1), 5000);
       } else {
         console.log('Could not load Blockchain API');
       }
-    });
+    }
   }
 
-  await checkBTCAddr(balance7, cwb7, address7);
-  await new Promise(resolve => setTimeout(resolve, 3000));
-  await checkBTCAddr(balance6, cwb6, address6);
-  await new Promise(resolve => setTimeout(resolve, 3000));
-  await checkBTCAddr(balance5, cwb5, address5);
-  await new Promise(resolve => setTimeout(resolve, 3000));
-  await checkBTCAddr(balance3, cwb3, address3);
-  await new Promise(resolve => setTimeout(resolve, 3000));
-  await checkBTCAddr(balance2, cwb2, address2);
-  await new Promise(resolve => setTimeout(resolve, 3000));
   await checkBTCAddr(balance1, cwb1, address1);
+  await checkBTCAddr(balance2, cwb2, address2);
+  await checkBTCAddr(balance3, cwb3, address3);
+  await checkBTCAddr(balance5, cwb5, address5);
+  await checkBTCAddr(balance6, cwb6, address6);
+  await checkBTCAddr(balance7, cwb7, address7);
 
   
   fetch(`https://api.ethplorer.io/getAddressInfo/${address4}?apiKey=freekey`).then(q => q.json()).then(ethRes => {
